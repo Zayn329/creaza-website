@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+
+# Abandoned backend attempt
+trash/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# OS and Editor Folders
+.DS_Store
+.vscode/
+.idea/
+Thumbs.db

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Archive | Creàza</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-pearl: #FFF7F8;
+            --text-cherry: #4A0E1C;
+            --border-muted: rgba(74, 14, 28, 0.15);
+            --font-display: 'Instrument Serif', serif;
+            --font-body: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-pearl);
+            color: var(--text-cherry);
+            font-family: var(--font-body);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        .noise-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none; z-index: 9999; opacity: 0.35;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            mix-blend-mode: multiply;
+        }
+
+        /* Nav */
+        nav {
+            padding: 2rem 4vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-cherry);
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 500;
+        }
+
+        .item-count {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        /* Header */
+        header {
+            padding: 5vh 4vw 8vh;
+            text-align: center;
+        }
+
+        header h1 {
+            font-family: var(--font-display);
+            font-size: clamp(4rem, 12vw, 8rem);
+            font-style: italic;
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        /* Filter Pill (Floating) */
+        .filter-wrapper {
+            position: sticky;
+            top: 2rem;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            pointer-events: none; /* Allows clicking "through" the empty space around the pill */
+            margin-bottom: 5vh;
+        }
+
+        .filter-pill {
+            pointer-events: auto; /* Re-enables clicking on the pill itself */
+            background: rgba(255, 247, 248, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-muted);
+            border-radius: 100px;
+            padding: 0.5rem 1rem;
+            display: flex;
+            gap: 1.5rem;
+            box-shadow: 0 15px 35px rgba(74, 14, 28, 0.05);
+        }
+
+        .filter-btn {
+            background: none;
+            border: none;
+            font-family: var(--font-body);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            color: var(--text-cherry);
+            opacity: 0.4;
+            transition: all 0.3s ease;
+            padding: 0.5rem 0.5rem;
+            position: relative;
+        }
+
+        .filter-btn:hover { opacity: 0.8; }
+        .filter-btn.active { opacity: 1; font-weight: 600; }
+
+        /* The animated underline for active filter */
+        .filter-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 2px; left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 1.5px;
+            background-color: var(--text-cherry);
+            transition: width 0.3s ease;
+        }
+        .filter-btn.active::after { width: 80%; }
+
+        /* Masonry Grid */
+        .archive-grid {
+            padding: 0 4vw;
+            column-count: 3;
+            column-gap: 6vw; /* Massive editorial gaps */
+            padding-bottom: 15vh;
+        }
+
+        /* Product Cards */
+        .archive-item {
+            break-inside: avoid; /* Prevents items from splitting across columns */
+            margin-bottom: 8vw;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .archive-item.hiding {
+            opacity: 0;
+            transform: scale(0.98) translateY(20px);
+            pointer-events: none;
+        }
+
+        .img-wrapper {
+            width: 100%;
+            overflow: hidden;
+            /* Start with sharp corners, transition to soft on hover */
+            border-radius: 0px; 
+            transition: border-radius 0.7s cubic-bezier(0.2, 1, 0.3, 1);
+            background-color: rgba(74, 14, 28, 0.03); /* Faint placeholder block */
+        }
+
+        .archive-item:hover .img-wrapper {
+            border-radius: 24px;
+        }
+
+        .archive-item img {
+            width: 100%;
+            display: block; /* Removes weird spacing under images */
+            transition: transform 1.5s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+
+        .archive-item:hover img {
+            transform: scale(1.04);
+        }
+
+        /* Museum Placard Formatting */
+        .item-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+        }
+
+        .meta-category {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            opacity: 0.6;
+            margin-bottom: 0.5rem;
+        }
+
+        .meta-title {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            font-style: italic;
+            line-height: 1;
+            margin-bottom: 0.4rem;
+        }
+
+        .meta-price {
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 400;
+            opacity: 0.8;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 1024px) {
+            .archive-grid { column-count: 2; column-gap: 5vw; }
+            .archive-item { margin-bottom: 10vw; }
+        }
+
+        @media (max-width: 768px) {
+            .filter-wrapper { padding: 0 4vw; }
+            .filter-pill { width: 100%; overflow-x: auto; justify-content: flex-start; border-radius: 12px; }
+            .filter-btn { white-space: nowrap; }
+            
+            /* Single column full-bleed on mobile */
+            .archive-grid { column-count: 1; padding: 0; }
+            .archive-item { margin-bottom: 15vh; gap: 1rem; }
+            .img-wrapper { border-radius: 0 !important; } /* Force sharp edges to touch sides of phone */
+            .item-meta { padding: 0 5vw; } /* Push text inward since image is full bleed */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="noise-overlay"></div>
+
+    <nav>
+        <a href="index.html" class="nav-link">← Return to Atelier</a>
+        <span class="item-count" id="item-counter">[ 8 Pieces ]</span>
+    </nav>
+
+    <header>
+        <h1>The Archive.</h1>
+    </header>
+
+    <div class="filter-wrapper">
+        <div class="filter-pill">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="apparel">Apparel</button>
+            <button class="filter-btn" data-filter="essentials">Essentials</button>
+            <button class="filter-btn" data-filter="objects">Objects</button>
+            <button class="filter-btn" data-filter="custom">Custom</button>
+        </div>
+    </div>
+
+    <main class="archive-grid" id="grid">
+        
+        <div class="archive-item" data-category="apparel">
+            <div class="img-wrapper"><img src="1000027459.png" alt="Monsoon Skirt"></div>
+            <div class="item-meta">
+                <span class="meta-category">CRZ-01 // Apparel</span>
+                <span class="meta-title">The Monsoon Midi</span>
+                <span class="meta-price">₹6,200</span>
+            </div>
+        </div>
+
+        <div class="archive-item" data-category="custom">
+            <div class="img-wrapper"><img src="1773478047266.png" alt="Insha Cover"></div>
+            <div class="item-meta">
+                <span class="meta-category">CRZ-02 // Custom</span>
+                <span class="meta-title">The 'Insha' Edition</span>
+                <span class="meta-price">Bespoke Commission</span>
+            </div>
+        </div>
+
+        <div class="archive-item" data-category="apparel">
+            <div class="img-wrapper"><img src="IMG_20250829_123001.jpeg" alt="Granny Square Cardigan"></div>
+            <div class="item-meta">
+                <span class="meta-category">CRZ-03 // Apparel</span>
+                <span class="meta-title">Spectrum Cardigan</span>
+                <span class="meta-price">₹8,500</span>
+            </div>
+        </div>
+
+        <div class="archive-item" data-category="essentials">
+            <div class="img-wrapper"><img src="1000027449.png" alt="Juliet Sleeve"></div>
+            <div class="item-meta">
+                <span class="meta-category">CRZ-04 // Essentials</span>
+                <span class="meta-title">The Juliet Sleeve</span>
+                <span class="meta-price">₹2,400</span>
+            </div>
+        </div>
+
+        <div class="archive-item" data-category="objects">
+            <div class="img-wrapper"><img src="1000027460.png" alt="Pearl Drop Bag"></div>
+            <div class="item-meta">
+                <span class="meta-category">CRZ-05 // Objects</span>
+                <span class="meta-title">Pearl Drop Tote</span>
+                <span class="meta-price">₹4,500</span>
+            </div>
+        </div>
+
+        <div class="archive-item" data-category="essentials">
+            <div class="img-wrapper"><img src="1000027466.png" alt="Rosebud Marker"></div>
+            <div class="item-meta">
+                <span class="meta-category">CRZ-06 // Essentials</span>
+                <span class="meta-title">Rosebud Marker</span>
+                <span class="meta-price">₹850</span>
+            </div>
+        </div>
+
+    
+
+       
+    </main>
+
+    <footer style="padding: 10vh 4vw; border-top: 1px solid var(--border-muted); text-align: center; font-size: 0.8rem; opacity: 0.5;">
+        <p>© 2026 Creàza Studio. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const buttons = document.querySelectorAll('.filter-btn');
+        const items = document.querySelectorAll('.archive-item');
+        const counter = document.getElementById('item-counter');
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // UI Toggle
+                buttons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const filter = btn.getAttribute('data-filter');
+                let visibleCount = 0;
+
+                // Filtering Logic (Fluid Shuffle)
+                items.forEach(item => {
+                    const itemCategory = item.getAttribute('data-category');
+                    const shouldShow = filter === 'all' || itemCategory === filter;
+
+                    if (!shouldShow) {
+                        // Step 1: Fade out & scale down
+                        item.classList.add('hiding');
+                        // Step 2: Remove from layout flow after animation completes
+                        setTimeout(() => {
+                            if(item.classList.contains('hiding')) {
+                                item.style.display = 'none';
+                            }
+                        }, 500); 
+                    } else {
+                        visibleCount++;
+                        // Step 1: Ensure it is in the layout flow
+                        item.style.display = 'flex';
+                        // Step 2: Allow a tiny tick for the browser to register the display change, then fade in
+                        setTimeout(() => {
+                            item.classList.remove('hiding');
+                        }, 50);
+                    }
+                });
+
+                // Update Counter
+                counter.textContent = `[ ${visibleCount} Pieces ]`;
+            });
+        });
+    </script>
+</body>
+</html>

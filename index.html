@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creàza | Soft Architecture</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-pearl: #FFF7F8;
+            --text-cherry: #4A0E1C;
+            --accent-rose: #FFB6C1;
+            --border-light: rgba(74, 14, 28, 0.15);
+            --font-display: 'Instrument Serif', serif;
+            --font-body: 'Outfit', sans-serif;
+            --radius-soft: 12px;
+            --radius-pill: 100px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-pearl);
+            color: var(--text-cherry);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            width: 100%;
+        }
+
+        .noise-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none; z-index: 9999; opacity: 0.35;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            mix-blend-mode: multiply;
+        }
+
+        img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-soft); }
+
+        /* Navigation */
+        nav {
+            position: fixed; top: 0; left: 0; width: 100%; padding: 1.5rem 4vw;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 100; background: linear-gradient(to bottom, var(--bg-pearl) 40%, transparent);
+        }
+        .logo { font-family: var(--font-display); font-size: 2.2rem; color: var(--text-cherry); line-height: 1; text-decoration: none; position: absolute; left: 50%; transform: translateX(-50%); }
+        .nav-links { font-family: var(--font-body); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 500; text-decoration: none; color: inherit; }
+
+        /* Hero - Evaporating effect & Wave Setup */
+        .hero { 
+            height: 100vh; 
+            width: 100vw;
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            position: relative; 
+            overflow: hidden; 
+            background-color: var(--bg-pearl);
+        }
+        .hero-img-wrapper { 
+            position: relative; 
+            width: 100%; 
+            height: 100%;
+            z-index: 1; 
+            mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+        }
+        
+        .hero-img-wrapper img { 
+            border-radius: 0; 
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            object-position: center 35%; 
+            /* Connects the image to the SVG wave filter defined in HTML */
+            filter: url(#liquid-wave); 
+            cursor: pointer;
+            /* A scale is needed so the edges don't tear inward during the wave distortion */
+            transform: scale(1.05); 
+            will-change: transform, filter;
+        }
+
+        /* Ethos */
+        .ethos { padding: 10vh 5vw; position: relative; display: flex; justify-content: center; align-items: center; min-height: 80vh; }
+        .ethos-text { max-width: 700px; text-align: center; z-index: 2; }
+        .ethos-text h2 { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 5rem); font-style: italic; margin-bottom: 1.5rem; line-height: 1.1; }
+        .ethos-text p { font-size: 1.1rem; line-height: 1.8; font-weight: 300; }
+        .ethos-img { position: absolute; width: clamp(180px, 22vw, 320px); aspect-ratio: 3/4; z-index: 1; box-shadow: 0 20px 50px rgba(74, 14, 28, 0.1); opacity: 0.4; pointer-events: none; }
+        .ethos-img-1 { top: 0%; left: 5%; transform: rotate(-6deg); }
+        .ethos-img-2 { bottom: 0%; right: 5%; transform: rotate(4deg); }
+
+        /* REFINED ATELIER: Horizontal Sticky Scroll with Narrative */
+        .atelier-wrapper {
+            position: relative;
+            height: 500vh; 
+        }
+
+        .atelier-sticky-container {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        .atelier-content {
+            display: flex;
+            padding-left: 10vw;
+            will-change: transform;
+        }
+
+        .atelier-header-block {
+            min-width: 45vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-right: 5vw;
+        }
+
+        .atelier-header-block h2 {
+            font-family: var(--font-display);
+            font-size: clamp(5rem, 10vw, 9rem);
+            font-style: italic;
+            line-height: 0.8;
+            margin-bottom: 2rem;
+        }
+
+        .atelier-header-block p {
+            max-width: 380px;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            opacity: 0.8;
+        }
+
+        .atelier-item {
+            min-width: 85vw;
+            height: 80vh;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            align-items: center;
+            gap: 6vw;
+            padding: 0 5vw;
+        }
+
+        .atelier-img-box {
+            width: 100%;
+            height: 70vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .atelier-img-box img.contain-img {
+            object-fit: contain;
+            border-radius: 0;
+        }
+
+        .atelier-item-text {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .atelier-item-text h3 {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            font-style: italic;
+            line-height: 1;
+        }
+
+        .atelier-item-text p { font-size: 1.1rem; line-height: 1.6; opacity: 0.7; max-width: 350px; }
+
+        .tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            font-weight: 600;
+            color: var(--accent-rose);
+        }
+
+        /* Gallery */
+        .gallery-header { text-align: center; font-family: var(--font-display); font-size: clamp(3rem, 6vw, 5rem); font-style: italic; margin-top: 10vh; margin-bottom: 8vh; }
+        .gallery { padding: 0 8vw; display: flex; flex-direction: column; gap: 20vh; margin-bottom: 15vh; }
+        
+        .gallery-item { 
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 5vw;
+            opacity: 0; 
+            transform: translateY(60px); 
+            transition: all 1.2s ease-out; 
+        }
+        
+        .gallery-item.in-view { opacity: 1; transform: translateY(0); }
+        .gallery-item:nth-child(even) .gallery-img-wrapper { order: 2; }
+        .gallery-item:nth-child(even) .gallery-caption-side { order: 1; text-align: right; align-items: flex-end; }
+        .gallery-img-wrapper { width: 100%; aspect-ratio: 3/4; overflow: hidden; border-radius: var(--radius-soft); }
+
+        .gallery-caption-side { display: flex; flex-direction: column; gap: 1.5rem; }
+        .gallery-caption-side h3 { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 4.5rem); font-style: italic; line-height: 0.9; }
+        .gallery-caption-side p { font-size: 1rem; line-height: 1.6; opacity: 0.75; max-width: 320px; font-weight: 300; }
+        .gallery-caption-side .meta { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-rose); font-weight: 600; }
+
+        /* Footer */
+        footer { padding: 5vh 0; display: flex; flex-direction: column; align-items: center; border-top: 1px solid var(--border-light); }
+        .cta-buttons { display: flex; gap: 2rem; margin-bottom: 5vh; }
+        .btn { padding: 1.1rem 3rem; border-radius: var(--radius-pill); text-decoration: none; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; transition: 0.3s; }
+        .btn-primary { background-color: var(--text-cherry); color: var(--bg-pearl); border: 1px solid var(--text-cherry); }
+        .btn-primary:hover { background-color: transparent; color: var(--text-cherry); }
+        .mega-text { font-family: var(--font-display); font-size: 22vw; line-height: 0.75; color: var(--text-cherry); opacity: 0.1; text-align: center; white-space: nowrap; }
+
+        @media (max-width: 900px) {
+            .gallery-item { grid-template-columns: 1fr; gap: 2rem; }
+            .gallery-item:nth-child(even) .gallery-img-wrapper { order: 1; }
+            .gallery-item:nth-child(even) .gallery-caption-side { order: 2; text-align: left; align-items: flex-start; }
+            .gallery-caption-side p { max-width: 100%; }
+        }
+
+        @media (max-width: 768px) {
+            .atelier-wrapper { height: auto; }
+            .atelier-sticky-container { position: relative; height: auto; overflow: visible; }
+            .atelier-content { flex-direction: column; padding-left: 5vw; transform: none !important; }
+            .atelier-header-block { min-width: 100%; margin-bottom: 5vh; padding-top: 10vh; }
+            .atelier-item { min-width: 100%; height: auto; padding: 5vh 0; grid-template-columns: 1fr; }
+            .atelier-img-box { aspect-ratio: 4/5; height: auto; }
+            .logo { position: static; transform: none; }
+            nav { justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hidden SVG to generate the liquid/wave filter. 
+         Expanded x/y/width/height to prevent edges from clipping during distortion. -->
+    <svg style="position: absolute; width: 0; height: 0; pointer-events: none;" aria-hidden="true">
+        <filter id="liquid-wave" x="-20%" y="-20%" width="140%" height="140%">
+            <!-- baseFrequency controls the "size" of the waves -->
+            <feTurbulence id="wave-turbulence" type="fractalNoise" baseFrequency="0.015 0.02" numOctaves="3" result="noise" />
+            <!-- scale controls how intense the distortion is -->
+            <feDisplacementMap id="wave-displacement" in="SourceGraphic" in2="noise" scale="2" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+    </svg>
+
+    <div class="noise-overlay"></div>
+
+    <nav>
+        <a href="https://instagram.com" target="_blank" class="nav-links">Insta ↗</a>
+        <a href="#" class="logo">Creàza</a>
+        <a href="archive.html" class="nav-links">The Archive</a>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-img-wrapper">
+            <img src="1000027462.png" alt="Creàza Logo Visual" id="hero-graphic">
+        </div>
+    </header>
+
+    <section class="ethos">
+        <div class="ethos-img ethos-img-1 reveal-anim">
+            <img src="1000027463.png" alt="Geometric Loops">
+        </div>
+        <div class="ethos-text reveal-anim">
+            <h2>The Art of the Thread</h2>
+            <p>Hand-woven in India. We believe in creating pieces meant to be worn, held, and kept. Every loop is intentional, every design is a delicate balance of modern romance and traditional craftsmanship.</p>
+        </div>
+        <div class="ethos-img ethos-img-2 reveal-anim">
+            <img src="1000027464.png" alt="Tactile Yarn Flow">
+        </div>
+    </section>
+
+    <!-- ATELIER: The Story of Creation -->
+    <div class="atelier-wrapper">
+        <div class="atelier-sticky-container">
+            <div class="atelier-content" id="atelier-slider">
+                <div class="atelier-header-block">
+                    <h2>The Genesis.</h2>
+                    <p>A Creàza piece is not merely made; it is engineered. We follow a meticulous lifecycle from the first thought to the final pearl.</p>
+                </div>
+                <div class="atelier-item">
+                    <div class="atelier-img-box"><img src="1773478047266.png" alt="Insha Cover"></div>
+                    <div class="atelier-item-text">
+                        <span class="tag">Stage 01: Intent</span>
+                        <h3>Conceptualizing Narrative.</h3>
+                        <p>We begin with identity. The 'Insha' cover represents the birth of a piece where custom typography meets initial stitch-work.</p>
+                    </div>
+                </div>
+                <div class="atelier-item">
+                    <div class="atelier-img-box"><img src="1000027465.png" alt="Architectural Columns" class="contain-img"></div>
+                    <div class="atelier-item-text">
+                        <span class="tag">Stage 02: Form</span>
+                        <h3>Structural Engineering.</h3>
+                        <p>Foundation is everything. We visualize the tension of the thread like architectural columns—ensuring the silhouette holds its shape.</p>
+                    </div>
+                </div>
+                <div class="atelier-item">
+                    <div class="atelier-img-box"><img src="1000027467.png" alt="Orbital Pearls"></div>
+                    <div class="atelier-item-text">
+                        <span class="tag">Stage 03: Finish</span>
+                        <h3>The Final Adornment.</h3>
+                        <p>Marrying textures. The interaction of high-luster orbital pearls and matte cotton thread completes the piece.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="gallery-header scroll-anim">Current Highlights</h2>
+
+    <section class="gallery">
+        <div class="gallery-item scroll-anim">
+            <div class="gallery-img-wrapper"><img src="1000027459.png" alt="Monsoon Skirt"></div>
+            <div class="gallery-caption-side">
+                <span class="meta">Edition 01 / Apparel</span>
+                <h3>The Monsoon Midi.</h3>
+                <p>A study in movement and fluidity. Hand-scalloped lace midi skirt designed for effortless grace.</p>
+            </div>
+        </div>
+        <div class="gallery-item scroll-anim">
+            <div class="gallery-img-wrapper"><img src="1000027449.png" alt="Juliet Sleeve"></div>
+            <div class="gallery-caption-side">
+                <span class="meta">Edition 02 / Archive</span>
+                <h3>The Juliet Sleeve.</h3>
+                <p>Safeguarding your narratives. An intricate floral book cover crafted with cotton blend yarns.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="cta-buttons">
+            <a href="archive.html" class="btn btn-primary">Enter the Full Archive</a>
+        </div>
+        <div class="mega-text">CREÀZA</div>
+    </footer>
+
+    <script>
+        /* 1. HORIZONTAL SCROLL LOGIC FOR ATELIER */
+        const slider = document.getElementById('atelier-slider');
+        const wrapper = document.querySelector('.atelier-wrapper');
+        window.addEventListener('scroll', () => {
+            const wrapperRect = wrapper.getBoundingClientRect();
+            if (wrapperRect.top <= 0 && wrapperRect.bottom >= window.innerHeight) {
+                const scrollProgress = -wrapperRect.top / (wrapperRect.height - window.innerHeight);
+                const maxTranslate = slider.offsetWidth - window.innerWidth + (window.innerWidth * 0.1);
+                slider.style.transform = `translateX(-${scrollProgress * maxTranslate}px)`;
+            }
+        });
+
+        /* 2. SCROLL REVEAL ANIMATIONS */
+        function observeElements() {
+            const elements = document.querySelectorAll('.scroll-anim, .reveal-anim');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                        if(entry.target.classList.contains('reveal-anim')) {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                        }
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal-anim').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(30px)';
+                el.style.transition = 'all 1.2s cubic-bezier(0.2, 1, 0.3, 1)';
+            });
+            elements.forEach(el => observer.observe(el));
+        }
+
+        /* 3. HERO IMAGE "LIQUID WAVE" INTERACTION */
+        const heroImg = document.getElementById('hero-graphic');
+        const displacement = document.getElementById('wave-displacement');
+        const turbulence = document.getElementById('wave-turbulence');
+
+        // We establish a base scale so it looks like it's "breathing" even when idle.
+        let currentScale = 2;
+        let targetScale = 2;
+        let time = 0;
+
+        // Triggers for mouse and touch screens
+        // Hovering creates a medium wave, clicking creates a massive splash.
+        heroImg.addEventListener('mousemove', () => targetScale = 25);
+        heroImg.addEventListener('mouseleave', () => targetScale = 2);
+        heroImg.addEventListener('mousedown', () => targetScale = 60);
+        heroImg.addEventListener('mouseup', () => targetScale = 25);
+        heroImg.addEventListener('touchstart', () => targetScale = 60, {passive: true});
+        heroImg.addEventListener('touchend', () => targetScale = 2);
+
+        function animateWave() {
+            // Lerp (smoothly transition) the scale
+            currentScale += (targetScale - currentScale) * 0.1;
+            displacement.setAttribute('scale', currentScale);
+
+            // Animate frequency for liquid flow
+            time += 0.05;
+            let dynamicFreqY = 0.01 + (Math.sin(time) * 0.005);
+            turbulence.setAttribute('baseFrequency', `0.015 ${dynamicFreqY}`);
+
+            // FIX FOR CHROME/SAFARI: Forcing the browser to continuously repaint the image.
+            // By applying a microscopic, invisible translateZ shift, we prevent the filter from "freezing".
+            heroImg.style.transform = `scale(1.05) translateZ(${Math.sin(time) * 0.01}px)`;
+
+            requestAnimationFrame(animateWave);
+        }
+
+        // Initialize scripts
+        window.addEventListener('DOMContentLoaded', () => {
+            observeElements();
+            animateWave();
+        });
+    </script>
+</body>
+</html>
